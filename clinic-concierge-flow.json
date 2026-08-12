@@ -1,0 +1,49 @@
+{
+  "name": "AI Clinic Concierge",
+  "platform": "Tars",
+  "liveUrl": "https://neoagent.hellotars.com/chat/mrwOz1rn",
+  "version": "1.0",
+  "description": "AI front-desk for a multi-location dental clinic: KB FAQs, new vs existing routing, Salesforce Lead + optional Task and lead temperature.",
+  "nodes": [
+    { "id": "start", "type": "message", "purpose": "Welcome; safe clinical tone" },
+    { "id": "patient_type", "type": "question", "purpose": "New visitor vs existing patient" },
+    { "id": "new_visitor_path", "type": "path", "purpose": "KB exploration + soft CTA to book" },
+    { "id": "existing_patient_path", "type": "path", "purpose": "Faster book / FAQ path" },
+    { "id": "kb_answers", "type": "knowledge_base", "purpose": "Clinic FAQs from website-style content" },
+    {
+      "id": "appointment_capture",
+      "type": "form",
+      "fields": ["full_name", "email_or_phone", "preferred_location", "preferred_time_window", "reason_optional"],
+      "purpose": "Details for Salesforce Lead"
+    },
+    {
+      "id": "create_salesforce_lead",
+      "type": "integration",
+      "system": "Salesforce",
+      "action": "Create Lead"
+    },
+    {
+      "id": "lead_temperature",
+      "type": "logic",
+      "rules": {
+        "hot": "Specific time + contact shared",
+        "warm": "Wants appointment but flexible / partial details",
+        "cold": "FAQ only or no contact"
+      }
+    },
+    {
+      "id": "attach_conversation_task",
+      "type": "integration",
+      "system": "Salesforce",
+      "action": "Create Task on Lead",
+      "purpose": "Conversation context for sales"
+    },
+    { "id": "confirm_close", "type": "message", "purpose": "Confirm request; team will follow up" }
+  ],
+  "guardrails": [
+    "No medical diagnosis or prescriptions",
+    "No invented prices or wait times",
+    "Escalate clinical issues to staff"
+  ],
+  "notes": "High-level design map for GitHub. Live bot is configured in Tars."
+}
